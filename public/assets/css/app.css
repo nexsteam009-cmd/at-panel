@@ -39,7 +39,7 @@ code, .mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
   gap: 8px; padding: 10px 16px; border-radius: 10px;
   border: 1px solid var(--line); background: var(--panel2); color: var(--fg);
   font: inherit; font-weight: 600; cursor: pointer; transition: .15s;
-  text-decoration: none !important;
+  text-decoration: none !important; white-space: nowrap;
 }
 .btn:hover { border-color: #3a4a60; background: #1d2733; }
 .btn.primary { background: linear-gradient(180deg, #3ee08b, #22a765); border-color: #1f9c5c; color: #04120a; }
@@ -131,6 +131,7 @@ code, .mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
 .form .row > input { flex: 1; }
 label { display: flex; flex-direction: column; gap: 6px; color: var(--muted); font-size: 12px; }
 label.check { flex-direction: row; align-items: center; gap: 8px; }
+label.check input { width: auto; accent-color: var(--accent); }
 input, textarea, select {
   width: 100%; background: #0a0e13; border: 1px solid var(--line);
   color: var(--fg); border-radius: 9px; padding: 10px 11px; font: inherit; outline: none;
