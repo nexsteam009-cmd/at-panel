@@ -268,13 +268,14 @@ ${flash(q)}
 }
 
 /* ---------------- admin ---------------- */
-function adminLogin({ error, cfg }) {
+function adminLogin({ error, msg, cfg }) {
   return `
 <div class="auth-wrap">
   <div class="auth-card">
     <a class="brand center" href="/">${HERO}<span>AT <b>Admin</b></span></a>
     <h1>Đăng nhập quản trị</h1>
     <p class="muted">Chỉ dành cho quản trị viên.</p>
+    ${msg ? `<div class="flash ok">${esc(msg)}</div>` : ''}
     ${error ? `<div class="flash err">${esc(error)}</div>` : ''}
     <form method="post" action="/ccc/admin" class="form">
       <label>Tên đăng nhập
@@ -322,7 +323,12 @@ ${flash(q)}
         ${users.length ? users.map((u) => `
         <tr>
           <td>${esc(u.email)}</td>
-          <td><code>${esc(store.maskKey(u.key))}</code></td>
+          <td>
+            <span class="keyline">
+              <code>${esc(u.key)}</code>
+              <button type="button" class="mini" data-copy-text="${esc(u.key)}">Copy</button>
+            </span>
+          </td>
           <td>${esc(u.expire)}</td>
           <td class="mono">${u.hwid ? esc(u.hwid) : '—'}</td>
           <td>${badge(u)}</td>
@@ -379,6 +385,19 @@ ${flash(q)}
       </div>`).join('')}
     </div>
   </div>
+</div>
+
+<div class="card" id="password">
+  <div class="card-head"><h2>Đổi mật khẩu admin</h2></div>
+  <form method="post" action="/ccc/admin/password" class="form">
+    <div class="row">
+      <input name="current" type="password" placeholder="Mật khẩu hiện tại" required>
+      <input name="newpass" type="password" placeholder="Mật khẩu mới (≥ 8 ký tự)" required>
+      <input name="confirm" type="password" placeholder="Nhập lại mật khẩu mới" required>
+    </div>
+    <button class="btn" type="submit">Cập nhật mật khẩu</button>
+  </form>
+  <p class="muted" style="margin:10px 0 0">Đổi xong sẽ bị đăng xuất và phải đăng nhập lại.</p>
 </div>
 
 <div class="card" id="logs">

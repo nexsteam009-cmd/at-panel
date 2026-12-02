@@ -16,12 +16,17 @@
 
   /* copy buttons */
   document.addEventListener('click', function (e) {
-    var btn = e.target.closest('[data-copy]');
+    var btn = e.target.closest('[data-copy], [data-copy-text]');
     if (!btn) return;
     var sel = btn.getAttribute('data-copy');
-    var el = document.querySelector(sel);
-    if (!el) return;
-    var text = el.textContent.trim();
+    var text;
+    if (btn.hasAttribute('data-copy-text')) {
+      text = btn.getAttribute('data-copy-text');
+    } else {
+      var el = document.querySelector(sel);
+      if (!el) return;
+      text = el.textContent.trim();
+    }
     var done = function () {
       var old = btn.textContent;
       btn.textContent = 'Đã copy';

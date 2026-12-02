@@ -141,7 +141,7 @@ app.get(['/ccc/admin', '/ccc/admin/index.php'], (req, res) => {
   const s = auth.getSession(req);
   if (s && s.role === 'admin') return res.redirect('/ccc/admin/dashboard');
   page(res, views.layout({
-    title: 'Quản trị', body: views.adminLogin({ error: req.query.err, cfg: cfg() }), role: null, cfg: cfg()
+    title: 'Quản trị', body: views.adminLogin({ error: req.query.err, msg: req.query.msg, cfg: cfg() }), role: null, cfg: cfg()
   }));
 });
 
@@ -184,10 +184,31 @@ app.post('/ccc/admin/key/create', auth.requireAdmin, (req, res) => {
       days: parseInt(req.body.days, 10) || 30,
       note: req.body.note
     });
-    redirectMsg(res, '/ccc/admin/dashboard', `Đã tạo key cho ${u.email}.`);
+    redirectMsg(res, '/ccc/admin/dashboard', `Đã tạo key cho ${u.email}: ${u.key}`);
   } catch (e) {
     redirectMsg(res, '/ccc/admin/dashboard', e.message, 'err');
   }
+});
+
+app.post('/ccc/admin/password', auth.requireAdmin, (req, res) => {
+  const db = store.getDb();
+  const cur = String(req.body.current || '');
+  const nw = String(req.body.newpass || '');
+  const cf = String(req.body.confirm || '');
+  if (!auth.verifyPassword(cur, db.admin.passHash)) {
+    return redirectMsg(res, '/ccc/admin/dashboard', 'Mật khẩu hiện tại không đúng.', 'err');
+  }
+  if (nw.length < 8) {
+    return redirectMsg(res, '/ccc/admin/dashboard', 'Mật khẩu mới phải có ít nhất 8 ký tự.', 'err');
+  }
+  if (nw !== cf) {
+    return redirectMsg(res, '/ccc/admin/dashboard', 'Nhập lại mật khẩu không khớp.', 'err');
+  }
+  db.admin.passHash = auth.hashPassword(nw);
+  store.save();
+  store.log('admin.password', 'Đổi mật khẩu admin', ip(req));
+  auth.clearSession(res);
+  res.redirect('/ccc/admin?msg=' + encodeURIComponent('Đã đổi mật khẩu, đăng nhập lại.') + '&type=ok');
 });
 
 app.post('/ccc/admin/key/:id/extend', auth.requireAdmin, (req, res) => {
