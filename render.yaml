@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: at-panel
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: AT_SECRET
+        generateValue: true
+      - key: AT_ADMIN_USER
+        value: admin
+      - key: AT_ADMIN_PASS
+        sync: false

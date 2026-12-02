@@ -1,0 +1,32 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - run: npm ci || npm install
+      - name: syntax check
+        run: |
+          node --check server.js
+          node --check src/store.js
+          node --check src/auth.js
+          node --check src/views.js
+          node --check public/assets/js/app.js
+      - name: smoke test
+        run: |
+          PORT=3100 node server.js &
+          sleep 2
+          curl -fsS http://127.0.0.1:3100/api/health
+          curl -fsS http://127.0.0.1:3100/ > /dev/null
+          curl -fsS "http://127.0.0.1:3100/yanz/adddate.php?key=x" | grep -q ok
