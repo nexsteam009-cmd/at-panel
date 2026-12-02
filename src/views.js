@@ -1,6 +1,26 @@
 'use strict';
 
-const store = require('./store');
+/* Asset prefix: server renders from root (''), static Pages build uses '.' */
+let ASSET_BASE = '';
+let ASSET_SCRIPT = '/assets/js/app.js';
+function setAssets(base, script) {
+  ASSET_BASE = base == null ? '' : String(base).replace(/\/$/, '');
+  ASSET_SCRIPT = script === undefined ? ASSET_BASE + '/assets/js/app.js' : script;
+}
+
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+function daysLeft(expire) {
+  if (!expire) return 0;
+  const ms = new Date(expire + 'T23:59:59Z').getTime() - Date.now();
+  return Math.max(0, Math.ceil(ms / 86400000));
+}
+function userStatus(u) {
+  if (!u.enabled) return { code: 'disabled', label: 'Bị khoá', cls: 'bad' };
+  if (!u.expire || u.expire < today()) return { code: 'expired', label: 'Hết hạn', cls: 'warn' };
+  return { code: 'active', label: 'Hoạt động', cls: 'ok' };
+}
 
 function esc(s) {
   return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
@@ -9,7 +29,7 @@ function esc(s) {
 }
 
 function badge(u) {
-  const st = store.userStatus(u);
+  const st = userStatus(u);
   return `<span class="badge ${st.cls}">${st.label}</span>`;
 }
 
@@ -34,8 +54,8 @@ function layout({ title, body, role, active, cfg, user }) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)} · AT Panel</title>
-<link rel="stylesheet" href="/assets/css/app.css">
-<link rel="icon" href="/assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="${ASSET_BASE}/assets/css/app.css">
+<link rel="icon" href="${ASSET_BASE}/assets/img/logo.svg" type="image/svg+xml">
 </head>
 <body class="${role === 'admin' ? 'admin' : ''}">
 ${role ? shell({ body, role, active, cfg, user }) : body}
@@ -43,7 +63,7 @@ ${role ? shell({ body, role, active, cfg, user }) : body}
   <span>© ${year} AT Panel — bản quyền thuộc về chủ panel.</span>
   <span class="muted">v${esc(cfg ? cfg.version : '1.0.0')}</span>
 </footer>
-<script src="/assets/js/app.js"></script>
+<script src="${ASSET_SCRIPT}"></script>
 </body>
 </html>`;
 }
@@ -160,9 +180,9 @@ function userLogin({ error, next, cfg }) {
 }
 
 function userIndex({ user, cfg, downloads, q }) {
-  const left = store.daysLeft(user.expire);
+  const left = daysLeft(user.expire);
   const pct = Math.max(0, Math.min(100, Math.round((left / 365) * 100)));
-  const st = store.userStatus(user);
+  const st = userStatus(user);
   return `
 ${flash(q)}
 <div class="page-head">
@@ -189,7 +209,7 @@ ${flash(q)}
   </div>
   <div class="card stat">
     <span class="stat-label">Trạng thái</span>
-    <div class="stat-value">${store.userStatus(user).label}</div>
+    <div class="stat-value">${userStatus(user).label}</div>
     <small class="muted">${user.enabled ? 'Key đang được bật' : 'Key bị khoá'}</small>
   </div>
   <div class="card stat">
@@ -430,4 +450,8 @@ function errorPage(code, message) {
 </div>`;
 }
 
-module.exports = { esc, layout, landing, userLogin, userIndex, downloadPage, adminLogin, adminDashboard, errorPage };
+module.exports = {
+  esc, layout, landing, userLogin, userIndex, downloadPage,
+  adminLogin, adminDashboard, errorPage,
+  setAssets, daysLeft, userStatus, today
+};
